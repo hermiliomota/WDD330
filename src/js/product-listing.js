@@ -37,9 +37,25 @@ const productList = new ProductList(
 productList.init();
 
 const sortSelect = document.querySelector('#sort-products');
+const searchInput = document.querySelector('#search-products');
+const clearSearch = document.querySelector('#clear-search');
 
 if (sortSelect) {
   sortSelect.addEventListener('change', (event) => {
     productList.sortProducts(event.target.value);
+  });
+}
+
+if (searchInput) {
+  searchInput.addEventListener('input', (event) => {
+    productList.searchProducts(event.target.value);
+  });
+}
+
+if (clearSearch && searchInput) {
+  clearSearch.addEventListener('click', () => {
+    searchInput.value = '';
+    productList.searchProducts('');
+    searchInput.focus();
   });
 }
