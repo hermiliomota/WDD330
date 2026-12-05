@@ -1,5 +1,5 @@
 
-const baseURL = import.meta.env.VITE_SERVER_URL;
+const baseURL = import.meta.env.VITE_SERVER_URL.replace(/\/+$/, '') + '/';
 
 async function convertToJson(response) {
   if (response.ok) {
@@ -9,7 +9,7 @@ async function convertToJson(response) {
   throw new Error(`Bad Response: ${response.status}`);
 }
 
-export default class ProductData {
+export default class ExternalServices {
   async getData(category) {
     const response = await fetch(
       `${baseURL}products/search/${category}`
@@ -28,5 +28,22 @@ export default class ProductData {
     const data = await convertToJson(response);
 
     return data.Result;
+  }
+
+  async checkout(payload) {
+    const options = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    };
+
+    const response = await fetch(
+      `${baseURL}checkout`,
+      options
+    );
+
+    return convertToJson(response);
   }
 }

@@ -1,5 +1,5 @@
 
-import ProductData from './ProductData.mjs';
+import ExternalServices from './ExternalServices.mjs';
 import {
   getLocalStorage,
   setLocalStorage,
@@ -9,7 +9,7 @@ import {
 
 loadHeaderFooter();
 
-const dataSource = new ProductData();
+const dataSource = new ExternalServices();
 const productId = getParam('product');
 
 async function displayProduct() {
@@ -49,7 +49,13 @@ async function displayProduct() {
     document.title = `Sleep Outside | ${product.Name}`;
 
     document.querySelector('#addToCart').addEventListener('click', () => {
-      const cart = getLocalStorage('so-cart') || [];
+      const savedCart = getLocalStorage('so-cart');
+
+      const cart = Array.isArray(savedCart)
+        ? savedCart
+        : savedCart
+         ? [savedCart]
+         : [];
 
       cart.push(product);
 
