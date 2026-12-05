@@ -2,11 +2,22 @@
 const baseURL = import.meta.env.VITE_SERVER_URL.replace(/\/+$/, '') + '/';
 
 async function convertToJson(response) {
-  if (response.ok) {
-    return response.json();
+  let jsonResponse;
+
+  try {
+    jsonResponse = await response.json();
+  } catch {
+    throw new Error(`Invalid server response: ${response.status}`);
   }
 
-  throw new Error(`Bad Response: ${response.status}`);
+  if (response.ok) {
+    return jsonResponse;
+  }
+
+  throw {
+    name: 'servicesError',
+    message: jsonResponse
+  };
 }
 
 export default class ExternalServices {

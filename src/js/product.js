@@ -4,7 +4,9 @@ import {
   getLocalStorage,
   setLocalStorage,
   loadHeaderFooter,
-  getParam
+  getParam,
+  alertMessage,
+  removeAllAlerts
 } from './utils.mjs';
 
 loadHeaderFooter();
@@ -61,12 +63,24 @@ async function displayProduct() {
 
       setLocalStorage('so-cart', cart);
 
-      alert('Product added to cart!');
+      removeAllAlerts();
+
+      const notification = alertMessage(
+        'Product added to cart successfully!',
+        false
+      );
+
+notification.classList.add('alert-success');
     });
 
   } catch (error) {
-    productDetail.textContent =
-      `Unable to load product: ${error.message}`;
+    const details =
+      typeof error.message === 'string'
+        ? error.message
+        : JSON.stringify(error.message);
+
+     productDetail.textContent =
+      `Unable to load product: ${details}`;
   }
 }
 

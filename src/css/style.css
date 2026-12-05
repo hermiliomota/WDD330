@@ -458,3 +458,84 @@ footer {
   font-weight: bold;
   text-align: center;
 }
+
+/* W04 Individual Activity - Custom Alerts */
+
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 20px;
+  margin: 15px;
+  background-color: #fde8e8;
+  color: #842029;
+  border: 1px solid #f5c2c7;
+  border-left: 5px solid #dc3545;
+  border-radius: 5px;
+  font-weight: 500;
+
+  & span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  & .alert-close {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 5px;
+  }
+}
+
+.alert-success {
+  background-color: #d1e7dd;
+  color: #0f5132;
+  border-color: #badbcc;
+  border-left-color: #198754;
+}
+
+/* Order Success Page */
+
+.success-container {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 40px 25px;
+  text-align: center;
+
+  & h1 {
+    color: #198754;
+    margin-bottom: 20px;
+  }
+
+  & h2 {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+  }
+
+  & p {
+    line-height: 1.6;
+    margin-bottom: 30px;
+  }
+
+  & .checkout-button {
+    max-width: 300px;
+    margin: 20px auto;
+  }
+}
+
+.success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 25px;
+  border-radius: 50%;
+  background-color: #198754;
+  color: white;
+  font-size: 45px;
+}

@@ -87,3 +87,42 @@ export function getParam(param) {
   const urlParams = new URLSearchParams(window.location.search);
   return urlParams.get(param);
 }
+
+export function alertMessage(message, scroll = true) {
+  const main = document.querySelector('main');
+
+  const alert = document.createElement('div');
+  alert.classList.add('alert');
+  alert.setAttribute('role', 'alert');
+
+  const text = document.createElement('span');
+  text.textContent = message;
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.classList.add('alert-close');
+  closeButton.textContent = '×';
+  closeButton.setAttribute('aria-label', 'Close message');
+
+  closeButton.addEventListener('click', () => {
+    alert.remove();
+  });
+
+  alert.append(text, closeButton);
+  main.prepend(alert);
+
+  if (scroll) {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
+  return alert;
+}
+
+export function removeAllAlerts() {
+  document.querySelectorAll('main .alert').forEach((alert) => {
+    alert.remove();
+  });
+}
