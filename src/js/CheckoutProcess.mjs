@@ -1,5 +1,11 @@
 
-import { getLocalStorage } from './utils.mjs';
+import {
+  getLocalStorage,
+  setLocalStorage,
+  alertMessage,
+  removeAllAlerts
+} from './utils.mjs';
+
 import ExternalServices from './ExternalServices.mjs';
 
 function formDataToJSON(formElement) {
@@ -15,6 +21,22 @@ function packageItems(items) {
     price: item.FinalPrice,
     quantity: 1
   }));
+}
+
+function getErrorMessages(value) {
+  if (typeof value === 'string') {
+    return [value];
+  }
+
+  if (Array.isArray(value)) {
+    return value.flatMap(getErrorMessages);
+  }
+
+  if (value && typeof value === 'object') {
+    return Object.values(value).flatMap(getErrorMessages);
+  }
+
+  return [];
 }
 
 export default class CheckoutProcess {
@@ -82,32 +104,67 @@ export default class CheckoutProcess {
     );
 
     tax.textContent = `$${this.tax.toFixed(2)}`;
-
-    shipping.textContent =
-      `$${this.shipping.toFixed(2)}`;
-
-    orderTotal.textContent =
-      `$${this.orderTotal.toFixed(2)}`;
+    shipping.textContent = `$${this.shipping.toFixed(2)}`;
+    orderTotal.textContent = `$${this.orderTotal.toFixed(2)}`;
   }
 
   async checkout(form) {
-    this.list = getLocalStorage(this.key) || [];
+    removeAllAlerts();
 
-    if (this.list.length === 0) {
-      throw new Error('Your cart is empty.');
+    try {
+      this.list = getLocalStorage(this.key) || [];
+
+      if (this.list.length === 0) {
+        throw new Error('Your cart is empty.');
+      }
+
+      this.calculateItemSubTotal();
+      this.calculateOrderTotal();
+
+      const order = formDataToJSON(form);
+
+      order.orderDate = new Date().toISOString();
+      order.items = packageItems(this.list);
+      order.orderTotal = this.orderTotal.toFixed(2);
+      order.shipping = this.shipping;
+      order.tax = this.tax.toFixed(2);
+
+      await this.services.checkout(order);
+    } catch (error) {
+      if (error.name === 'servicesError') {
+        const messages = getErrorMessages(error.message);
+
+        if (messages.length > 0) {
+          messages.forEach((message) => {
+            alertMessage(message, false);
+          });
+        } else {
+          alertMessage('Unable to process your order.', false);
+        }
+      } else if (error instanceof TypeError) {
+        alertMessage(
+          'Unable to connect to the server. Please try again.',
+          false
+        );
+      } else {
+        alertMessage(
+          error.message || 'An unexpected error occurred.',
+          false
+        );
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+
+      return false;
     }
 
-    this.calculateItemSubTotal();
-    this.calculateOrderTotal();
+    setLocalStorage(this.key, []);
 
-    const order = formDataToJSON(form);
+    window.location.href = '/checkout/success.html';
 
-    order.orderDate = new Date().toISOString();
-    order.items = packageItems(this.list);
-    order.orderTotal = this.orderTotal.toFixed(2);
-    order.shipping = this.shipping;
-    order.tax = this.tax.toFixed(2);
-
-    return await this.services.checkout(order);
+    return true;
   }
 }
